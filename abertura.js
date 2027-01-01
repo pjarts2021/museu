@@ -73,12 +73,12 @@ void main(){as=R.x/R.y;C=vec2(.66*as,.58);vec2 P=gl_FragCoord.xy/R.y;
     vec2 q=lu(Q);if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){vec3 k=texture(L,q).rgb,kb=textureLod(L,q,2.).rgb;vec2 u=q*vec2(500.,160.);vec4 mm=texture(M,q);float en=mm.w,ag=W-mm.x-.030*en*en-.016*n2(Q*vec2(210.,160.)),sg=smoothstep(-.003,.005,ag),po=mm.z;
       /* a gota sai da ponta com corpo: brilha e incha onde há mais tinta, a fibra puxa pelas bordas, a água some e o pigmento fica mais escuro na beira */
       float mo=exp(-max(ag,0.)/(.50+1.9*po))*sg,es=1.-exp(-max(ag,0.)*1.5),k0=k.r+k.g,k1=kb.r+kb.g,fi=fb(Q*vec2(90.,70.)),f2=fb(Q*vec2(240.,110.)+5.);
-      float se=smoothstep(.86,.40,mm.y)*(1.-.8*po),fa=se*smoothstep(.46,.60,fb(Q*vec2(430.,250.)))*.62; /* pena quase seca: a tinta falha no grão do papel */
+      float se=smoothstep(.86,.40,mm.y)*(1.-.8*po),fa=se*smoothstep(.46,.60,fb(Q*vec2(430.,250.)))*.05; /* pena quase seca: a tinta falha no grão do papel */
       float vaza=smoothstep(.06,.50,k1)*es*smoothstep(.50,.66,f2)*(.14+.42*po),incha=smoothstep(.34,.62,k1)*mo*(.45+.5*po),ik=max(max(k0,incha)*(1.-fa),vaza)*sg;
-      c*=1.-(.05+.17*mo)*smoothstep(0.,.5,k1)*sg;vec2 gd=vec2(texture(M,q+vec2(.0015,0.)).w-texture(M,q-vec2(.0015,0.)).w,(texture(M,q+vec2(0.,.0047)).w-texture(M,q-vec2(0.,.0047)).w))/1.5;
+      c*=1.-(.05+.17*mo)*smoothstep(0.,.5,k1)*sg;vec2 gd=vec2(0.);for(int i=1;i<4;i++){float k=float(i)*.0016;gd+=vec2(texture(M,q+vec2(k,0.)).w-texture(M,q-vec2(k,0.)).w,texture(M,q+vec2(0.,k*3.12)).w-texture(M,q-vec2(0.,k*3.12)).w)/float(i);}gd/=5.2;
       vec3 Nt=normalize(vec3(gd*en*(1.+2.6*po)*3.2+(vec2(fi,f2)-.47)*.35*(1.-mo),1.));float sp=pow(max(dot(Nt,normalize(vec3(-.45,-.62,1.66))),0.),70.)+.25*pow(max(dot(Nt,normalize(vec3(.55,-.35,1.7))),0.),30.);
       vec3 seca=mix(vec3(.128,.069,.043),vec3(.050,.024,.018),smoothstep(.10,.80,po*.75+.55*fi))*mix(1.,.55,smoothstep(.55,.95,en)*(1.-mo)),ti=mix(seca,vec3(.016,.011,.014),smoothstep(0.,.55,mo));
-      c=mix(c,ti+c*.045,min(ik*1.15,1.)*.985);c+=(vec3(1.,.87,.64)*sp*1.25+vec3(.17,.135,.095)*en*en*.55)*mo*min(k0+incha,1.)*sg;
+      c=mix(c,ti+c*.045,min(ik*1.15,1.)*.985);c+=(vec3(1.,.87,.64)*sp*.55+vec3(.17,.135,.095)*en*en*.55)*mo*min(k0+incha,1.)*sg;
       if(B.z>.01){vec2 b=(u-B.xy)*vec2(1.,.92);float l=length(b)/(2.5*B.z),ga=smoothstep(1.05,.80,l);vec3 Ng=normalize(vec3(b/(2.5*B.z)*1.5,1.));c=mix(c,vec3(.014,.010,.013),ga*.96);c+=ga*vec3(1.,.9,.7)*(pow(max(dot(Ng,normalize(vec3(-.45,-.62,1.66))),0.),60.)*1.3+.10*l*l);}}
     if(S.y>.01){vec2 u=(lu(Q)*vec2(500.,160.)-vec2(462.,111.))/S.x;float kz=S.z;u=mat2(cos(kz),sin(kz),-sin(kz),cos(kz))*u;float su=S.x-1.;vec2 us=u+vec2(-2.2-14.*su,-3.4-16.*su);float sm=smoothstep(43.+26.*su,33.-14.*su,length(us)*(1.+.02*sin(atan(us.y,us.x)*6.)))*(.55-.25*su)*S.y;c*=1.-sm;vec2 z=(u*1.614+vec2(83.,81.))/170.;if(z.x>0.&&z.x<1.&&z.y>0.&&z.y<1.){vec4 w=texture(Z,z);float br=pow(max(0.,1.-abs(dot(u,vec2(.6,.8))+46.-T*0.)/60.),2.);c=mix(c,w.rgb*(1.02+.06*sin(T*5.3)*br),w.a*S.y);}}
     /* calor: amarela, tosta, escurece */
