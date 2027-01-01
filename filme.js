@@ -420,7 +420,7 @@
   function para() { toca = false; const acabou = y >= filme.offsetTop + filme.offsetHeight - H - 2, nome = acabou ? 'Assistir' : 'Continuar'; pz.querySelector('span').textContent = nome; document.documentElement.classList.add('pausado'); window.__som?.calaVoz(); if (vt < DUR[nv]) vt = Math.max(0, vt - .25); document.documentElement.classList.remove('tocando'); bt.classList.remove('toca'); bt.querySelector('span').textContent = nome; }
   const toque = () => { if (toca) return para(); toca = true; pz.querySelector('span').textContent = 'Pausar'; document.documentElement.classList.remove('pausado'); document.documentElement.classList.add('tocando'); if (alvo() > N - .3) scrollTo({ top: filme.offsetTop, behavior: 'instant' }); y = scrollY; va = 0; if (vt >= (DUR[nv] || 0) && y < yFim - 20) nv = -1; ult = performance.now(); bt.classList.add('toca'); bt.querySelector('span').textContent = 'Pausar'; requestAnimationFrame(anda); };
   bt.addEventListener('click', toque); document.querySelector('#tocar2').addEventListener('click', toque); pz.addEventListener('click', toque);
-  for (const e of ['wheel', 'touchstart']) addEventListener(e, () => toca && para(), { passive: true });
+  for (const e of ['wheel', 'touchmove']) addEventListener(e, () => toca && para(), { passive: true }); /* arrastar o dedo para; tocar num botão não */
   addEventListener('keydown', (e) => toca && /Arrow|Page|Home|End|Escape/.test(e.key) && para());
 
   window.__filme = { vivas, estado: () => ({ G, p: PLANOS.map((p, i) => p.p ? lim(p.p(G - i)) : lim(G - i)), vis: filme.getBoundingClientRect().top < H * .45 && filme.getBoundingClientRect().bottom > H * .55, toca, fala: [nv, +vt.toFixed(2)], viagem: viagem(G - NO.cantino) }), irPara: (g) => { G = g; irPara(g, 'instant'); } };
