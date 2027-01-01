@@ -3,7 +3,7 @@
    fonte = GLSL "vec2 fonte(vec2 u)" → (calor, fumaça); un = nomes dos uniforms da fonte. Saída: r calor, g fumaça, ba velocidade */
 function criaFluido(gl, { asp, fonte, un = {}, alt = 288, altV = 112, forca = 1 }) {
   if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) return null;
-  const va = gl.createVertexArray(), W = Math.max(48, Math.round(alt * asp)), wv = Math.max(24, Math.round(altV * asp)), PRE = 'precision highp float;in vec2 u;out vec4 O;uniform sampler2D V,D,Q;uniform vec2 e;uniform float dt,t,as;\n';
+  const va = gl.createVertexArray(), W = Math.max(48, Math.round(alt * asp)), wv = Math.max(24, Math.round(altV * asp)), PRE = 'precision highp float;precision highp sampler2D;in vec2 u;out vec4 O;uniform sampler2D V,D,Q;uniform vec2 e;uniform float dt,t,as;\n';
   const sh = (k, s) => { const o = gl.createShader(k); gl.shaderSource(o, '#version 300 es\n' + s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS) && !gl.isContextLost()) console.error('fluido', gl.getShaderInfoLog(o)); return o; };
   const vs = sh(gl.VERTEX_SHADER, 'out vec2 u;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);u=p;gl_Position=vec4(p*2.-1.,0.,1.);}');
   const prog = (f) => { const p = gl.createProgram(); gl.attachShader(p, vs); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, PRE + f)); gl.linkProgram(p); const U = {}; return { p, u: (n) => (n in U ? U[n] : (U[n] = gl.getUniformLocation(p, n))) }; };
@@ -54,7 +54,7 @@ function criaFluido(gl, { asp, fonte, un = {}, alt = 288, altV = 112, forca = 1 
 
   /* ---- a folha ---- */
   const VS = '#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}', FS = `#version 300 es
-precision highp float;out vec4 O;uniform sampler2D F,L,A,Z,G;uniform vec2 R;uniform sampler2D M;uniform vec4 K,B;uniform vec3 S;uniform float W;uniform float T,r,fg;
+precision highp float;precision highp sampler2D;out vec4 O;uniform sampler2D F,L,A,Z,G;uniform vec2 R;uniform sampler2D M;uniform vec4 K,B;uniform vec3 S;uniform float W;uniform float T,r,fg;
 float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n2(p);p=mat2(1.6,1.2,-1.2,1.6)*p+7.1;a*=.5;}return s;}
@@ -139,7 +139,7 @@ void main(){as=R.x/R.y;C=vec2(.66*as,.58);vec2 P=gl_FragCoord.xy/R.y;
         for (const l of [0, 1]) { const j = i + l * NP, w = l ? 330 : 470, alb = .20 * Math.tanh((-va * .00030 - a1v * .060) * (.25 + .75 * u) / .20) + .012 * Math.sin(tp * (l ? 3.7 : 4.6) - i * .42) * u; bv[j] += ((alb - bb[j]) * w * (1.15 - .45 * u) + (bb[j - 1] + (i < NP - 1 ? bb[j + 1] : bb[j]) - 2 * bb[j]) * 520 - bv[j] * (l ? 5.6 : 7.2)) * H; bb[j] = Math.max(-.24, Math.min(.24, bb[j] + bv[j] * H)); if (Math.abs(bb[j]) >= .24) bv[j] = 0; } }
       const ta = Math.max(-1, Math.min(1, mv[0] * .0022)); twv += ((ta - tw) * 150 - twv * 7) * H; tw += twv * H; } };
   const pq = gl.createProgram(); { const a = sh(gl.VERTEX_SHADER, '#version 300 es\nin vec2 p;in vec3 q;out vec3 u;out vec2 e;void main(){u=q;e=p*.5+.5;gl_Position=vec4(p,0.,1.);}'), b = sh(gl.FRAGMENT_SHADER, `#version 300 es
-precision highp float;in vec3 u;in vec2 e;out vec4 O;uniform sampler2D Z,A;uniform float so,al,z,T,as;
+precision highp float;precision highp sampler2D;in vec3 u;in vec2 e;out vec4 O;uniform sampler2D Z,A;uniform float so,al,z,T,as;
 void main(){vec2 v=u.xy;float s=clamp(u.z,0.,1.);if(so>.5){float bl=1.2+22.*s+12.*z,a=0.,w=0.;for(int i=0;i<16;i++){float r=sqrt((float(i)+.5)/16.),g=float(i)*2.39996,k=exp(-r*r*1.4);vec2 o=v+vec2(cos(g),sin(g))*r*bl/vec2(260.,310.);a+=textureLod(Z,o,.4+2.2*s+z).a*k;w+=k;}O=vec4(vec3(.055,.028,.012),1.)*(a/w)*al*(.66-.30*s-.14*z);return;}
   vec4 c=texture(Z,v,s*.5);if(c.a<.01)discard;vec2 at=vec2(1.7768,1.);float es=max(as/1.7768,1.);vec2 ua=(e*vec2(as,1.)-vec2(as,1.)*.5)/(at*es)+.5;ua.y=1.-ua.y;vec3 pl=textureLod(A,ua,6.).rgb;float lz=dot(pl,vec3(.3,.59,.11))/.46;
   vec3 k=c.rgb/max(c.a,.001);float l=dot(k,vec3(.3,.59,.11));k=mix(vec3(l),k,.62)*vec3(.96,.885,.755);k*=mix(.60,1.02,smoothstep(.0,.55,l))*mix(.80,1.06,s)*mix(.55,1.,clamp(lz,0.,1.15))*(1.+.018*sin(T*5.3)*sin(T*2.1));k*=mix(.72,1.,smoothstep(.0,.16,s));O=vec4(k,1.)*c.a*al;}`); gl.attachShader(pq, a); gl.attachShader(pq, b); gl.linkProgram(pq); if (window.CONFERE && !gl.getProgramParameter(pq, gl.LINK_STATUS)) console.error('pena', gl.getShaderInfoLog(b), gl.getShaderInfoLog(a)); }
