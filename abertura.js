@@ -172,7 +172,7 @@ void main(){vec2 v=u.xy;float s=clamp(u.z,0.,1.);if(so>.5){float bl=1.2+22.*s+12
       wp += dt * pressa * .4; const a = lim((tf - .36) / .26), z = tf - .62; selo = [tf < .36 ? 2 : tf < .62 ? 2 - a * a * a : 1 - .07 * Math.exp(-z * 11) * Math.cos(z * 26), su(.34, .48, tf), -.26 * (1 - a)];
       if (tf > 1.35) { fase = 2; tf = 0; c.classList.add('queima'); raiz.classList.add('queimando'); }
     } else if (fase === 2) { /* aquece, tosta, fura e a frente do fogo corre pela folha */
-      tf += dt * pressa; wp += dt * pressa; r = -.18 + .195 * su(0, 1.6, tf) + (fimR + .06) * Math.pow(lim((tf - 1.2) / 6.0), 1.55) * (1 + .035 * Math.sin(tf * 5.1) * Math.sin(tf * 2.3) * lim((7 - tf) / 2)); if (tf > 7.2) r = fimR + .1; fg = su(.9, 1.7, tf); bat = 0; if (r > .34) raiz.classList.add('abriu');
+      tf += dt * pressa; wp += dt * pressa; r = -.18 + .195 * su(0, 1.6, tf) + (fimR + .06) * Math.pow(lim((tf - 1.2) / 6.0), 1.55) * (1 + .035 * Math.sin(tf * 5.1) * Math.sin(tf * 2.3) * lim((7 - tf) / 2)); if (tf > 7.2) r = fimR + .1; fg = su(.9, 1.7, tf); if (r > .34) raiz.classList.add('abriu');
       if (tf > 7.5) return fim();
     } else { tf += dt; c.style.opacity = 1 - su(0, .4, tf); if (tf > .42) return fim(); }
     sopra(dt * pressa); desenha(); requestAnimationFrame(passo);
